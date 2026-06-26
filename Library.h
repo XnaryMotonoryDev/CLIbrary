@@ -10,8 +10,8 @@
 class Library
 {
 private:
-    int next_book_id = 0;
-    int next_author_id = 0;
+    int next_book_id = 1;
+    int next_author_id = 1;
     
     Saver saver;
 

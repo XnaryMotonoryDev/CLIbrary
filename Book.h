@@ -15,5 +15,9 @@ struct Book
     Data publication_year;
 
     Book();
-    Book(const std::string &title, const std::string &genre, const int pages, const int author_id);
+    Book(const int id, 
+        const std::string &title, 
+        const std::string &genre, 
+        const int pages, 
+        const int author_id);
 };

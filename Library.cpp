@@ -40,17 +40,22 @@ void Library::viewAll()
     }
 }
 
-void Library::addBook(const string &title, const string &genre, const int pages, const int author_id)
-{
-    Book book = Book(title, genre, pages, author_id);
-    book.id = ++next_book_id;
-    books.push_back(book);
+void Library::addBook(const string &title, const string &genre, const int pages, const int author_id) {
+    Author* a = GetAuthor(author_id);
+    if (a)
+    {
+        Book book = Book(next_book_id++, title, genre, pages, author_id);
+        books.push_back(book);
+    }
+    else
+    {
+        cout<<"Вы не можете записать книгу указав несуществующего автора\n";
+    }
 }
 
 void Library::addAuthor(const std::string &name, const std::string &country, const Data &birth)
 {
-    Author author = Author(name, country, birth);
-    author.id = ++next_author_id;
+    Author author = Author(next_author_id++, name, country, birth);
     authors.push_back(author);
 }
 
@@ -74,10 +79,79 @@ Book *Library::GetBook(int id)
     return nullptr;
 }
 
+void Library::printAuthor(int id)
+{
+    Author* a = GetAuthor(id);
+    if (a)
+        cout<<'\t'<<a->name<<'\n';
+    else
+        cout<<'\t'<<"Автор не найден \n";
+}
+
+void Library::printBook(int id)
+{
+    Book* b = GetBook(id);
+    if (b)
+        cout<<'\t'<<b->title<<'\n';
+    else
+        cout<<"\tКнига не найдена \n";
+}
+
+void Library::removeAuthor(int id)
+{
+    for (auto it = authors.begin(); it != authors.end(); ++it)
+    {
+        if (it->id == id)
+        {            
+            for (auto bit = books.begin(); bit != books.end(); )
+            {
+                if (bit->author_id == id)
+                {
+                    cout << "\tКнига \"" << bit->title << "\" удалена\n";
+                    bit = books.erase(bit);
+                }
+                else
+                {
+                    ++bit;
+                }
+            }
+
+            cout << "\tАвтор " << it->name << " удалён\n";
+            authors.erase(it);
+            return;
+        }
+    }
+
+    cout << "\tАвтор с ID " << id << " не найден\n";
+}
+
+void Library::removeBook(int id)
+{
+    for (auto it = books.begin(); it != books.end(); ++it)
+    {
+        if (it->id == id)
+        {
+            cout<<"\tКнига: "<<it->title<<" удалена\n";
+            books.erase(it);
+            return;
+        }
+    }
+    
+    cout << "\tКнига с ID " << id << " не найдена\n";
+}
+
+
 std::vector<Book> Library::loadBooks()
 {
-    ifstream file("test.dat", ios::binary);
+    ifstream file("books.dat", ios::binary);
     
+    if (!file)
+    {
+        cout<<"\tФайл не найден\n";
+        return {};
+    }
+    
+    books.clear();
     int count = 0;
     file.read((char*)&count, sizeof(int));
 
@@ -96,8 +170,7 @@ std::vector<Book> Library::loadBooks()
         file.read((char*)&pages, sizeof(int));
         file.read((char*)&pub_year, sizeof(Data));
 
-        Book n_book(title, genre, pages, author_id);
-        n_book.id = id;
+        Book n_book(id, title, genre, pages, author_id);
         n_books.push_back(n_book);
     }
     
@@ -107,8 +180,15 @@ std::vector<Book> Library::loadBooks()
 
 std::vector<Author> Library::loadAuthors()
 {
-    ifstream file("test.dat", ios::binary);
+    ifstream file("authors.dat", ios::binary);
+
+    if (!file)
+    {
+        cout<<"\tФайл не найден\n";
+        return {};
+    }
     
+    authors.clear();
     int count = 0;
     file.read((char*)&count, sizeof(int));
 
@@ -123,7 +203,7 @@ std::vector<Author> Library::loadAuthors()
         file.read((char*)&id, sizeof(int));
         file.read((char*)&birth_data, sizeof(Data));
 
-        Author n_author(name, country, birth_data);
+        Author n_author(id, name, country, birth_data);
         n_author.id = id;
         n_authors.push_back(n_author);
     }
@@ -134,7 +214,7 @@ std::vector<Author> Library::loadAuthors()
 
 void Library::saveBook()
 {
-    ofstream file("test.dat", ios::binary);
+    ofstream file("books.dat", ios::binary);
 
     int size = books.size();
     file.write((char*)&size, sizeof(int));
@@ -153,7 +233,7 @@ void Library::saveBook()
 
 void Library::saveAuthor()
 {
-    ofstream file("test.dat", ios::binary);
+    ofstream file("authors.dat", ios::binary);
 
     int size = authors.size();
     file.write((char*)&size, sizeof(int));
@@ -169,56 +249,16 @@ void Library::saveAuthor()
     file.close();
 }
 
-void Library::printAuthor(int id)
-{
-    Author* a = GetAuthor(id);
-    if (a)
-        cout<<'\t'<<a->name<<'\n';
-    else
-        cout<<'\t'<<"Автор не найден \n";
-}
-
-void Library::printBook(int id)
-{
-    Book* b = GetBook(id);
-    if (b)
-        cout<<'\t'<<b->title<<'\n';
-    else
-        cout<<'\t'<<"Книга не найдена \n";
-}
-
-void Library::removeAuthor(int id)
-{
-    for (auto it = authors.begin(); it != authors.end(); ++it)
-    {
-        if (it->id == id)
-        {
-            authors.erase(it);
-            return;
-        }
-    }
-}
-
-void Library::removeBook(int id)
-{
-    for (auto it = books.begin(); it != books.end(); ++it)
-    {
-        if (it->id == id)
-        {
-            books.erase(it);
-            return;
-        }
-    }
-}
-
 void Library::saveAll()
 {
-    saveBook();
     saveAuthor();  
+    saveBook();
 }
 
 void Library::loadAll()
 {
-    books = loadBooks();
     authors = loadAuthors();
+    books = loadBooks();
+    next_book_id = books.size() + 1;
+    next_author_id = authors.size() + 1;
 }

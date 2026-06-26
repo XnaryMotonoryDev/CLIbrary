@@ -42,24 +42,30 @@ int main(){
             }
             case 4:
             {
-                int id = Input<int>("Введите ID автора");
-
+                int id = Input<int>("Введите ID автора: ");
+                
                 lib.printAuthor(id);
                 break;
             }
             case 5:
             {
-                int id = Input<int>("Введите ID книги");
-
+                int id = Input<int>("Введите ID книги: ");
+                
                 lib.printBook(id);
                 break;
             }
             case 6:
             {
+                int id = Input<int>("Введите ID автора: ");
+
+                lib.removeAuthor(id);
                 break;
             }
             case 7:
             {
+                int id = Input<int>("Введите ID книги: ");
+                
+                lib.removeBook(id);
                 break;
             }
             case 8: 
@@ -92,7 +98,7 @@ void Header(){
     std::cout<<"\n7. Удалить книгу";
     std::cout<<"\n8. Загрузить";
     std::cout<<"\n0. Сохранить и выйти";
-    std::cout<<'\n'<<std::string(60, '=');
+    std::cout<<'\n'<<std::string(46, '=');
 }
 
 template<typename T>
