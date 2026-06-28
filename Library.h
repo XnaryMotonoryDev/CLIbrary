@@ -29,9 +29,12 @@ private:
 
 public:
     void viewAll();
-
+    
     void addBook(const std::string &title, const std::string &genre, const int pages, const int author_id);
     void addAuthor(const std::string &name, const std::string &country, const Data &birth);
+    
+    void editAuthor(int id);
+    void editBook(int id);
 
     void printAuthor(int id);
     void printBook(int id);
@@ -39,6 +42,7 @@ public:
     void removeAuthor(int id);
     void removeBook(int id);
  
+    void sortBooksByYear();
     void saveAll();
     void loadAll();
 };

@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -79,13 +80,68 @@ Book *Library::GetBook(int id)
     return nullptr;
 }
 
+void Library::editAuthor(int id)
+{
+    Author* a = GetAuthor(id);
+    if (!a)
+    {
+        cout << "\tАвтор с ID " << id << " не найден\n";
+        return;
+    }
+    
+    string name, country;
+    cout<<"Новое имя (\""<<a->name<<"\"): ";
+    cin>>name;
+    cout<<"\nНовая страна (\""<<a->country<<"\"): ";
+    cin>>country;
+
+    a->name = name;
+    a->country = country;
+
+    cout<<"\nИзменения внесены";
+}
+
+void Library::editBook(int id)
+{
+    Book* b = GetBook(id);
+    if (!b)
+    {
+        cout << "\tКнига с ID " << id << " не найден\n";
+        return;
+    }
+
+    string title;
+    cout<<"Новое название (\""<<b->title<<"\"): ";
+    cin>>title;
+
+    b->title = title;
+    
+    cout<<"\nИзменения внесены";
+}
+
 void Library::printAuthor(int id)
 {
     Author* a = GetAuthor(id);
-    if (a)
-        cout<<'\t'<<a->name<<'\n';
-    else
-        cout<<'\t'<<"Автор не найден \n";
+    if (!a)
+    {
+        cout << "\tАвтор с ID " << id << " не найден\n";
+        return;
+    }
+
+    cout << "\tКниги этого автора:\n";
+    bool hasBooks = false;
+    for (const auto& book : books) {
+        if (book.author_id == id) {
+            cout << "\t\t- " << book.title
+                 << " (" << book.genre
+                 << ", " << book.pages << " стр.)\n";
+            hasBooks = true;
+        }
+    }
+
+    if (!hasBooks) {
+        cout << "\t\t(У автора пока нет книг)\n";
+    }
 }
 
 void Library::printBook(int id)
@@ -247,6 +303,15 @@ void Library::saveAuthor()
     }
 
     file.close();
+}
+
+void Library::sortBooksByYear() {
+    std::sort(books.begin(), books.end(),
+        [](const Book& a, const Book& b) {
+            return a.publication_year.year < b.publication_year.year;
+        });
+
+    std::cout << "\tКниги отсортированы по году издания\n";
 }
 
 void Library::saveAll()

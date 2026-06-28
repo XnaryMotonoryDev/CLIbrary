@@ -58,17 +58,31 @@ int main(){
             {
                 int id = Input<int>("Введите ID автора: ");
 
-                lib.removeAuthor(id);
+                lib.editAuthor(id);
                 break;
             }
             case 7:
             {
                 int id = Input<int>("Введите ID книги: ");
                 
+                lib.editBook(id);
+                break;
+            }
+            case 8:
+            {
+                int id = Input<int>("Введите ID автора: ");
+
+                lib.removeAuthor(id);
+                break;
+            }
+            case 9:
+            {
+                int id = Input<int>("Введите ID книги: ");
+                
                 lib.removeBook(id);
                 break;
             }
-            case 8: 
+            case 10: 
             {
                 lib.loadAll();
                 lib.viewAll();
@@ -94,9 +108,11 @@ void Header(){
     std::cout<<"\n3. Добавить автора";
     std::cout<<"\n4. Найти автора";
     std::cout<<"\n5. Найти книгу";
-    std::cout<<"\n6. Удалить автора";
-    std::cout<<"\n7. Удалить книгу";
-    std::cout<<"\n8. Загрузить";
+    std::cout<<"\n6. Редактировать автора";
+    std::cout<<"\n7. Редактировать книгу";
+    std::cout<<"\n8. Удалить автора";
+    std::cout<<"\n9. Удалить книгу";
+    std::cout<<"\n10. Загрузить";
     std::cout<<"\n0. Сохранить и выйти";
     std::cout<<'\n'<<std::string(46, '=');
 }
